@@ -3,6 +3,7 @@
 // ลำดับทุกครั้ง: event → กฎ → saveItems → render
 import type { Equipment } from "../types";
 import { loadItems } from "../data/store";
+import { listAvailable } from "../domain/borrowRules";
 // CP5–CP6: import ฟังก์ชันที่ต้องใช้เพิ่ม เช่น
 // import { listAvailable, borrowItem } from "../domain/borrowRules";
 // import { saveItems } from "../data/store";
@@ -39,7 +40,8 @@ const showMessage = (text: string, kind: "error" | "info" = "error"): void => {
 
 // ---------- CP5 render ----------
 const render = (current: readonly Equipment[]): void => {
-  summary.textContent = `มีอุปกรณ์ ${current.length} รายการ`;
+  summary.textContent = `มีอุปกรณ์ ${current.length} รายการ · ว่าง 
+  ${listAvailable(current).length}`;
 
   // CP5: วาดรายการอุปกรณ์ใน list (ต่อยอดจาก Lab 1 CP5 ที่ใช้ for...of + createElement("li"))
   // 1. list.replaceChildren() ล้างของเก่าก่อน
@@ -50,6 +52,32 @@ const render = (current: readonly Equipment[]): void => {
   //    - ทุกปุ่มใส่ dataset.id = String(item.id)
   // 3. ใช้ textContent เท่านั้น ห้ามใช้ innerHTML กับชื่ออุปกรณ์ (XSS)
   // 4. summary บอกจำนวนที่ว่างด้วย เช่น "มีอุปกรณ์ 4 รายการ · ว่าง 2" (ใช้ listAvailable)
+  
+  list.replaceChildren(); // ล้างของเก่าก่อน
+  
+  for (const item of current) { // วาดแต่ละชิ้น
+    const li = document.createElement("li");
+
+    const span = document.createElement("span"); // ข้อความชื่ออุปกรณ์และสถานะ
+    span.textContent = `${item.name} · ${ // แสดงสถานะ
+      item.borrowedBy ? `${item.borrowedBy} ยืม` : "ว่าง"
+    }`;
+    li.appendChild(span); 
+
+    const actionButton = document.createElement("button"); // ปุ่มยืมหรือคืน
+    actionButton.textContent = item.borrowedBy ? "คืน" : "ยืม"; // ถ้า borrowedBy มีค่า → คืน, ถ้าไม่มี → ยืม
+    actionButton.dataset.action = item.borrowedBy ? "return" : "borrow"; // กำหนด action ตามสถานะ
+    actionButton.dataset.id = String(item.id); // กำหนด id ของอุปกรณ์ใน dataset.id
+    li.appendChild(actionButton);
+
+    const removeButton = document.createElement("button"); // ปุ่มลบ
+    removeButton.textContent = "ลบ"; // ข้อความปุ่มลบ
+    removeButton.dataset.action = "remove"; // กำหนด action เป็น remove
+    removeButton.dataset.id = String(item.id); // กำหนด id ของอุปกรณ์ใน dataset.id
+    li.appendChild(removeButton); // เพิ่มปุ่มลบลงใน <li>
+
+    list.appendChild(li);
+  }
 };
 
 // ---------- CP6 event ----------
@@ -67,6 +95,7 @@ const render = (current: readonly Equipment[]): void => {
 // ทุก event ห่อด้วย try/catch แล้วแสดงข้อความ error บนหน้าจอ
 //   catch (err) { showMessage(err instanceof Error ? err.message : "เกิดข้อผิดพลาด") }
 // ทำสำเร็จให้ showMessage("") เพื่อซ่อนข้อความเก่า
+
 
 render(items);
 showMessage(`ยืมในชื่อ ${USER_ID}`, "info");
