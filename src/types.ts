@@ -12,6 +12,11 @@
 //
 // ผลที่ควรเห็น: npm run typecheck ไม่มี error ใน types.ts, store.ts และ test/
 
-export type Status = never; // TODO CP1
+export type Status = "available" | "borrowed"; // TODO CP1
 
-export interface Equipment {} // TODO CP1
+export interface Equipment {
+    id: number; // TODO CP1
+    name: string; // TODO CP1
+    status: Status; // TODO CP1
+    borrowedBy?: string; // TODO CP1
+} // TODO CP1
