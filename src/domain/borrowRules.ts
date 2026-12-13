@@ -95,36 +95,36 @@ export function returnItem(
   id: number
 ): Equipment[] {
 
-  // 1. ค้นหาอุปกรณ์จาก ID ที่ต้องการคืน
+  // ค้นหาอุปกรณ์จาก ID ที่ต้องการคืน
   const item = items.find((item) => item.id === id);
 
-  // 2. ตรวจสอบว่ามีอุปกรณ์ ID นี้หรือไม่
+  // ตรวจสอบว่ามีอุปกรณ์ ID นี้หรือไม่
   if (item === undefined) {
     throw new Error("Item not found");
   }
 
-  // 3. ตรวจสอบว่าอุปกรณ์ถูกยืมอยู่หรือไม่
+  // ตรวจสอบว่าอุปกรณ์ถูกยืมอยู่หรือไม่
   if (item.status !== "borrowed") {
     throw new Error("Item is not borrowed");
   }
 
-  // 4. สร้าง Array ใหม่ด้วย map()
+  // สร้าง Array ใหม่ด้วย map()
   return items.map((item) => {
 
-    // 5. ตรวจสอบ ID ของอุปกรณ์
+    // ตรวจสอบ ID ของอุปกรณ์
     if (item.id === id) {
 
-      // 6. แยก borrowedBy ออกจาก Object
+      // แยก borrowedBy ออกจาก Object
       const { borrowedBy, ...rest } = item;
 
-      // 7. คืน Object ใหม่ โดยเปลี่ยนสถานะเป็น available
+      // คืน Object ใหม่ โดยเปลี่ยนสถานะเป็น available
       return {
         ...rest,
         status: "available"
       };
     }
 
-    // 8. ถ้าไม่ใช่อุปกรณ์ที่ต้องการคืน ให้คืนข้อมูลเดิม
+    // ถ้าไม่ใช่อุปกรณ์ที่ต้องการคืน ให้คืนข้อมูลเดิม
     return item;
   });
 }
